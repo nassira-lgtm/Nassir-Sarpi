@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nassir Azaoum — Analyse SARPI Remediation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0e1a14;
+  --ink2:#2d3e35;
+  --muted:#6b7c74;
+  --accent:#1a6b3c;
+  --accent2:#e8f4ee;
+  --gold:#c8921a;
+  --gold-bg:#fdf6e8;
+  --warn:#b84c00;
+  --warn-bg:#fef2e8;
+  --danger:#a02020;
+  --danger-bg:#fdf0f0;
+  --surface:#f7f9f7;
+  --white:#ffffff;
+  --border:#dde8e2;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);line-height:1.6}
+
+/* HERO */
+.hero{
+  background:var(--ink);
+  color:white;
+  padding:80px 60px 70px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';
+  position:absolute;top:0;right:0;
+  width:420px;height:100%;
+  background:linear-gradient(135deg,transparent 40%,rgba(26,107,60,0.18) 100%);
+}
+.hero-tag{
+  display:inline-block;
+  font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);
+  border:1px solid rgba(255,255,255,0.15);
+  padding:5px 14px;border-radius:20px;margin-bottom:28px;
+}
+.hero h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(36px,5vw,58px);
+  line-height:1.08;
+  font-weight:400;
+  margin-bottom:8px;
+  letter-spacing:-0.02em;
+}
+.hero h1 em{font-style:italic;color:#7ecfa0}
+.hero .subtitle{
+  font-size:16px;color:rgba(255,255,255,0.55);
+  margin-bottom:40px;font-weight:300;
+}
+.hero-meta{
+  display:flex;gap:40px;flex-wrap:wrap;
+}
+.hero-meta .item .label{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px}
+.hero-meta .item .val{font-size:24px;font-weight:500;color:white}
+.hero-meta .item .val span{font-size:13px;color:#7ecfa0;margin-left:4px}
+
+.hero-badge{
+  position:absolute;top:40px;right:60px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px;padding:20px 28px;
+  text-align:center;
+}
+.hero-badge .big{font-family:'DM Serif Display',serif;font-size:42px;color:#7ecfa0}
+.hero-badge .small{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em}
+
+/* NAV */
+nav{
+  background:white;
+  border-bottom:1px solid var(--border);
+  padding:0 60px;
+  display:flex;gap:2px;
+  position:sticky;top:0;z-index:100;
+}
+nav a{
+  display:block;padding:16px 18px;
+  font-size:13px;font-weight:500;color:var(--muted);
+  text-decoration:none;border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;
+}
+nav a:hover{color:var(--accent)}
+nav a.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* CONTAINER */
+.container{max-width:1100px;margin:0 auto;padding:60px 60px}
+@media(max-width:768px){
+  .hero{padding:50px 24px}
+  .hero-badge{display:none}
+  nav{padding:0 16px;overflow-x:auto}
+  .container{padding:40px 24px}
+}
+
+/* SECTION TITLES */
+.section-label{
+  font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:8px;
+}
+.section-title{
+  font-family:'DM Serif Display',serif;
+  font-size:32px;font-weight:400;
+  color:var(--ink);margin-bottom:6px;line-height:1.2;
+}
+.section-sub{font-size:15px;color:var(--muted);margin-bottom:40px}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:48px}
+.kpi{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;padding:24px 28px;
+}
+.kpi .kpi-label{font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500}
+.kpi .kpi-val{font-size:30px;font-weight:600;color:var(--ink);line-height:1}
+.kpi .kpi-val.green{color:var(--accent)}
+.kpi .kpi-val.red{color:var(--danger)}
+.kpi .kpi-val.gold{color:var(--gold)}
+.kpi .kpi-delta{font-size:12px;margin-top:6px}
+.kpi .kpi-delta.up{color:var(--accent)}
+.kpi .kpi-delta.down{color:var(--danger)}
+.kpi .kpi-delta.warn{color:var(--warn)}
+.kpi-accent{background:var(--ink);border-color:var(--ink)}
+.kpi-accent .kpi-label{color:rgba(255,255,255,0.5)}
+.kpi-accent .kpi-val{color:white}
+.kpi-accent .kpi-delta{color:#7ecfa0}
+
+/* TABLES */
+.table-wrap{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:32px}
+.table-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.table-head h3{font-size:15px;font-weight:500}
+.table-head .badge{font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500}
+.badge-green{background:var(--accent2);color:var(--accent)}
+.badge-warn{background:var(--warn-bg);color:var(--warn)}
+.badge-red{background:var(--danger-bg);color:var(--danger)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;
+   padding:10px 16px;background:var(--surface);text-align:left;border-bottom:1px solid var(--border)}
+td{padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink2)}
+tr:last-child td{border-bottom:none}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td.pos{color:var(--accent);font-weight:500}
+td.neg{color:var(--danger);font-weight:500}
+td.warn{color:var(--warn);font-weight:500}
+tr.total td{font-weight:600;background:var(--surface)}
+tr.highlight td{background:#f0faf4}
+
+/* ALERT BOXES */
+.alerts{display:flex;flex-direction:column;gap:12px;margin-bottom:40px}
+.alert{
+  border-radius:12px;padding:14px 18px;
+  font-size:13px;line-height:1.5;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.alert::before{
+  content:'';flex-shrink:0;
+  width:6px;height:6px;border-radius:50%;
+  margin-top:5px;
+}
+.alert-ok{background:var(--accent2);color:#1a5c35}
+.alert-ok::before{background:var(--accent)}
+.alert-warn{background:var(--warn-bg);color:#7a3200}
+.alert-warn::before{background:var(--warn)}
+.alert-red{background:var(--danger-bg);color:#7a1a1a}
+.alert-red::before{background:var(--danger)}
+.alert-info{background:#eef4fc;color:#1a3a6b}
+.alert-info::before{background:#2a6fc4}
+.alert strong{font-weight:600}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:40px}
+@media(max-width:700px){.two-col{grid-template-columns:1fr}}
+
+/* AR FOCUS */
+.ar-highlight{
+  background:var(--ink);
+  border-radius:20px;padding:40px;
+  color:white;margin-bottom:40px;
+}
+.ar-highlight h3{
+  font-family:'DM Serif Display',serif;
+  font-size:26px;font-weight:400;color:white;margin-bottom:6px;
+}
+.ar-highlight p{font-size:14px;color:rgba(255,255,255,0.55);margin-bottom:28px}
+.ar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:600px){.ar-grid{grid-template-columns:1fr}}
+.ar-card{
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;padding:20px;
+}
+.ar-card .label{font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
+.ar-card .val{font-size:28px;font-weight:600;color:#7ecfa0}
+.ar-card .desc{font-size:12px;color:rgba(255,255,255,0.45);margin-top:4px}
+
+/* DSO BAR */
+.dso-bar{margin:32px 0;background:white;border:1px solid var(--border);border-radius:16px;padding:28px 32px}
+.dso-bar h4{font-size:14px;font-weight:500;margin-bottom:18px}
+.bar-row{margin-bottom:14px}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.bar-track{background:var(--surface);border-radius:6px;height:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width 1s ease}
+
+/* SWOT */
+.swot-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  margin-bottom:40px;
+}
+.swot-cell{padding:32px 36px}
+.swot-cell:nth-child(1){background:#0e1a14;color:white;border-right:1px solid rgba(255,255,255,0.08)}
+.swot-cell:nth-child(2){background:#1a4a2e;color:white;border-bottom:1px solid rgba(255,255,255,0.08)}
+.swot-cell:nth-child(3){background:#fdf6e8;border-right:1px solid var(--border);border-top:1px solid var(--border)}
+.swot-cell:nth-child(4){background:#fef2e8;border-top:1px solid var(--border)}
+.swot-title{
+  font-size:10px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;
+  margin-bottom:4px;opacity:0.5;
+}
+.swot-head{
+  font-family:'DM Serif Display',serif;
+  font-size:22px;font-weight:400;margin-bottom:20px;
+}
+.swot-cell:nth-child(1) .swot-head,.swot-cell:nth-child(2) .swot-head{color:white}
+.swot-cell:nth-child(3) .swot-head{color:var(--gold)}
+.swot-cell:nth-child(4) .swot-head{color:var(--warn)}
+.swot-item{
+  font-size:13px;line-height:1.5;
+  padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;gap:10px;align-items:flex-start;
+}
+.swot-cell:nth-child(3) .swot-item,.swot-cell:nth-child(4) .swot-item{
+  border-bottom-color:var(--border);color:var(--ink2);
+}
+.swot-item:last-child{border-bottom:none}
+.swot-dot{
+  width:6px;height:6px;border-radius:50%;
+  flex-shrink:0;margin-top:5px;
+}
+.s-dot{background:#7ecfa0}
+.w-dot{background:rgba(255,255,255,0.3)}
+.o-dot{background:var(--gold)}
+.t-dot{background:var(--warn)}
+
+/* RATIOS */
+.ratio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:40px}
+.ratio-card{
+  background:white;border:1px solid var(--border);
+  border-radius:14px;padding:20px 24px;
+}
+.ratio-card .rtitle{font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:500}
+.ratio-card .rval{font-size:26px;font-weight:600;margin-bottom:4px}
+.ratio-card .rnorm{font-size:11px;color:var(--muted)}
+.ratio-card .rbar{height:4px;background:var(--surface);border-radius:4px;margin:10px 0}
+.ratio-card .rfill{height:100%;border-radius:4px}
+
+/* OPPORTUNITY BOX */
+.opportunity{
+  background:linear-gradient(135deg,#1a6b3c 0%,#0e3d22 100%);
+  border-radius:20px;padding:40px 48px;
+  color:white;margin-bottom:40px;
+  display:flex;align-items:center;gap:48px;flex-wrap:wrap;
+}
+.opportunity .otext h3{
+  font-family:'DM Serif Display',serif;
+  font-size:28px;font-weight:400;margin-bottom:10px;
+}
+.opportunity .otext p{font-size:14px;color:rgba(255,255,255,0.65);max-width:480px;line-height:1.7}
+.opportunity .onumber{text-align:center;flex-shrink:0}
+.opportunity .onumber .big{font-size:64px;font-weight:700;color:#7ecfa0;line-height:1}
+.opportunity .onumber .small{font-size:13px;color:rgba(255,255,255,0.5);margin-top:4px}
+
+/* FOOTER */
+footer{
+  background:var(--ink);color:rgba(255,255,255,0.4);
+  text-align:center;padding:32px;font-size:12px;
+}
+footer strong{color:rgba(255,255,255,0.8)}
+
+/* ANIMATE */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero h1,.hero .subtitle,.hero-meta{animation:fadeUp .6s ease both}
+.hero .subtitle{animation-delay:.1s}
+.hero-meta{animation-delay:.2s}
+
+.divider{height:1px;background:var(--border);margin:56px 0}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Analyse financière — Entretien du 15 avril 2025</div>
+  <h1>SARPI Remediation :<br>une <em>opportunité</em><br>bien documentée</h1>
+  <p class="subtitle">Analyse des comptes annuels 2024 — Préparée par Nassir Azaoum · Candidat Comptable AR</p>
+  <div class="hero-meta">
+    <div class="item"><div class="label">Chiffre d'affaires</div><div class="val">52,2 M€ <span>+13,7%</span></div></div>
+    <div class="item"><div class="label">Créances clients</div><div class="val">19,8 M€ <span>+11%</span></div></div>
+    <div class="item"><div class="label">DSO</div><div class="val">138 j</div></div>
+    <div class="item"><div class="label">Bénéfice net</div><div class="val">1,56 M€ <span>+84%</span></div></div>
+  </div>
+  <div class="hero-badge">
+    <div class="big">94</div>
+    <div class="small">employés</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#bilan" class="active">Bilan</a>
+  <a href="#resultat">Compte de résultat</a>
+  <a href="#ar">Focus AR</a>
+  <a href="#swot">SWOT</a>
+  <a href="#ratios">Ratios</a>
+  <a href="#opportunite">Opportunité</a>
+</nav>
+
+<!-- BILAN -->
+<div id="bilan" class="container">
+  <div class="section-label">Section 01</div>
+  <h2 class="section-title">Bilan — Actif & Passif</h2>
+  <p class="section-sub">Exercice clôturé au 31 décembre 2024 · Commissaire : Forvis Mazars</p>
+
+  <div class="kpi-grid">
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Total du bilan</div>
+      <div class="kpi-val">47,1 M€</div>
+      <div class="kpi-delta up">+4,2% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Actif circulant</div>
+      <div class="kpi-val green">37,4 M€</div>
+      <div class="kpi-delta up">+3,5% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Capitaux propres</div>
+      <div class="kpi-val red">7,9 M€</div>
+      <div class="kpi-delta down">-34,5% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total dettes</div>
+      <div class="kpi-val red">39,1 M€</div>
+      <div class="kpi-delta down">+18,2% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Trésorerie nette</div>
+      <div class="kpi-val warn">7,9 M€</div>
+      <div class="kpi-delta warn">-32,9% vs 2023</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="table-wrap">
+      <div class="table-head"><h3>Actif</h3><span class="badge badge-green">47,1 M€</span></div>
+      <table>
+        <tr><th>Poste</th><th class="num">2024</th><th class="num">2023</th><th class="num">Var.</th></tr>
+        <tr><td>Actif immobilisé</td><td class="num">9 664 111</td><td class="num">9 037 259</td><td class="num pos">+6,9%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Terrains & bâtiments</td><td class="num" style="font-size:12px">4 488 494</td><td class="num" style="font-size:12px">4 248 671</td><td class="num pos" style="font-size:12px">+5,6%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Installations & machines</td><td class="num" style="font-size:12px">1 741 440</td><td class="num" style="font-size:12px">2 417 782</td><td class="num neg" style="font-size:12px">-28,0%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Actifs financiers immo.</td><td class="num warn" style="font-size:12px">1 792 818</td><td class="num" style="font-size:12px">157 818</td><td class="num warn" style="font-size:12px">+1036%</td></tr>
+        <tr class="highlight"><td><strong>Actif circulant</strong></td><td class="num"><strong>37 448 731</strong></td><td class="num"><strong>36 193 875</strong></td><td class="num pos"><strong>+3,5%</strong></td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Stocks & commandes</td><td class="num" style="font-size:12px">3 223 864</td><td class="num" style="font-size:12px">5 265 789</td><td class="num pos" style="font-size:12px">-38,8%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--warn)"><strong>Créances clients ≤1an</strong></td><td class="num warn" style="font-size:12px"><strong>19 773 750</strong></td><td class="num" style="font-size:12px">17 812 117</td><td class="num warn" style="font-size:12px">+11,0%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--warn)"><strong>Autres créances</strong></td><td class="num neg" style="font-size:12px"><strong>6 446 728</strong></td><td class="num" style="font-size:12px">1 188 421</td><td class="num neg" style="font-size:12px">+442%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Trésorerie</td><td class="num" style="font-size:12px">7 895 456</td><td class="num" style="font-size:12px">11 763 767</td><td class="num neg" style="font-size:12px">-32,9%</td></tr>
+        <tr class="total"><td>Total actif</td><td class="num">47 112 842</td><td class="num">45 231 134</td><td class="num pos">+4,2%</td></tr>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head"><h3>Passif</h3><span class="badge badge-warn">Solvabilité fragilisée</span></div>
+      <table>
+        <tr><th>Poste</th><th class="num">2024</th><th class="num">2023</th><th class="num">Var.</th></tr>
+        <tr><td><strong>Capitaux propres</strong></td><td class="num neg"><strong>7 925 246</strong></td><td class="num">12 070 849</td><td class="num neg"><strong>-34,5%</strong></td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Capital libéré</td><td class="num" style="font-size:12px">3 720 000</td><td class="num" style="font-size:12px">3 720 000</td><td class="num" style="font-size:12px">—</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Bénéfice reporté</td><td class="num" style="font-size:12px">3 549 262</td><td class="num" style="font-size:12px">7 685 886</td><td class="num neg" style="font-size:12px">-53,8%</td></tr>
+        <tr><td>Provisions</td><td class="num">93 600</td><td class="num">90 474</td><td class="num">+3,5%</td></tr>
+        <tr class="highlight"><td><strong>Dettes totales</strong></td><td class="num neg"><strong>39 093 996</strong></td><td class="num">33 069 811</td><td class="num neg"><strong>+18,2%</strong></td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Dettes fournisseurs</td><td class="num pos" style="font-size:12px">14 450 317</td><td class="num" style="font-size:12px">15 590 395</td><td class="num pos" style="font-size:12px">-7,3%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--warn)"><strong>Autres dettes CT</strong></td><td class="num neg" style="font-size:12px"><strong>5 700 000</strong></td><td class="num" style="font-size:12px">850 000</td><td class="num neg" style="font-size:12px">+571%</td></tr>
+        <tr><td style="padding-left:20px;font-size:12px;color:var(--muted)">Comptes de régul. passif</td><td class="num" style="font-size:12px">15 617 176</td><td class="num" style="font-size:12px">13 075 531</td><td class="num" style="font-size:12px">+19,4%</td></tr>
+        <tr class="total"><td>Total passif</td><td class="num">47 112 842</td><td class="num">45 231 134</td><td class="num pos">+4,2%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="alerts">
+    <div class="alert alert-red"><div><strong>Capitaux propres en chute de 34,5% :</strong> de 12,1 M€ à 7,9 M€ alors que les dettes totales augmentent de +18,2%. La structure financière s'est fragilisée — probablement via une remontée de dividendes vers la holding Veolia.</div></div>
+    <div class="alert alert-warn"><div><strong>Autres dettes CT x6,7 en un an :</strong> de 850K€ à 5,7 M€ (+571%). Sans annexe détaillée, la nature de cette dette reste à clarifier (prêt intragroupe ? fournisseur exceptionnel ?). Point à surveiller.</div></div>
+    <div class="alert alert-warn"><div><strong>Trésorerie en baisse de 32,9% :</strong> de 11,8 M€ à 7,9 M€. La croissance du CA ne s'est pas traduite en cash — signe que la collecte clients est insuffisante.</div></div>
+    <div class="alert alert-ok"><div><strong>Actifs financiers immobilisés x11 :</strong> de 158K€ à 1,79 M€. Cela reflète probablement un prêt ou une prise de participation intragroupe — cohérent avec la logique de filiale Veolia.</div></div>
+  </div>
+</div>
+
+<div class="divider" style="margin:0"></div>
+
+<!-- COMPTE DE RÉSULTAT -->
+<div id="resultat" class="container">
+  <div class="section-label">Section 02</div>
+  <h2 class="section-title">Compte de résultat</h2>
+  <p class="section-sub">Une rentabilité opérationnelle qui double en un an — signal très positif</p>
+
+  <div class="kpi-grid">
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Chiffre d'affaires</div>
+      <div class="kpi-val">52,2 M€</div>
+      <div class="kpi-delta up">+13,7% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">EBIT (résultat d'exploitation)</div>
+      <div class="kpi-val green">1,96 M€</div>
+      <div class="kpi-delta up">+101,7% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Résultat avant impôt</div>
+      <div class="kpi-val green">2,13 M€</div>
+      <div class="kpi-delta up">+73,0% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Bénéfice net</div>
+      <div class="kpi-val green">1,56 M€</div>
+      <div class="kpi-delta up">+83,8% vs 2023</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Marge nette</div>
+      <div class="kpi-val">3,0%</div>
+      <div class="kpi-delta up">était 1,85% en 2023</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-head"><h3>Détail du compte de résultat</h3><span class="badge badge-green">Exercice 2024 vs 2023</span></div>
+    <table>
+      <tr><th>Poste</th><th>Code</th><th class="num">2024 (€)</th><th class="num">2023 (€)</th><th class="num">Variation</th></tr>
+      <tr class="highlight"><td><strong>Chiffre d'affaires (omzet)</strong></td><td>70</td><td class="num"><strong>52 184 097</strong></td><td class="num"><strong>45 905 381</strong></td><td class="num pos"><strong>+13,7%</strong></td></tr>
+      <tr><td style="padding-left:16px;font-size:12px;color:var(--muted)">Var. stocks & commandes</td><td style="font-size:12px">71</td><td class="num neg" style="font-size:12px">-1 999 681</td><td class="num pos" style="font-size:12px">+2 577 763</td><td class="num" style="font-size:12px">—</td></tr>
+      <tr><td style="padding-left:16px;font-size:12px;color:var(--muted)">Autres produits d'exploitation</td><td style="font-size:12px">74</td><td class="num" style="font-size:12px">1 260 182</td><td class="num" style="font-size:12px">1 610 915</td><td class="num neg" style="font-size:12px">-21,8%</td></tr>
+      <tr><td>Achats marchandises & matières</td><td>60</td><td class="num">30 375 187</td><td class="num">32 432 052</td><td class="num pos">-6,3%</td></tr>
+      <tr><td>Services & biens divers</td><td>61</td><td class="num">7 122 671</td><td class="num">6 762 259</td><td class="num neg">+5,3%</td></tr>
+      <tr><td>Rémunérations & charges sociales</td><td>62</td><td class="num">9 204 614</td><td class="num">8 496 943</td><td class="num neg">+8,3%</td></tr>
+      <tr><td>Amortissements</td><td>630</td><td class="num">2 043 301</td><td class="num">1 697 776</td><td class="num neg">+20,3%</td></tr>
+      <tr><td style="color:var(--warn)"><strong>Charges non récurrentes</strong></td><td>66A</td><td class="num warn"><strong>517 291</strong></td><td class="num">165 079</td><td class="num neg"><strong>+213%</strong></td></tr>
+      <tr class="highlight"><td><strong>EBIT (résultat d'exploitation)</strong></td><td>9901</td><td class="num pos"><strong>1 957 458</strong></td><td class="num"><strong>970 280</strong></td><td class="num pos"><strong>+101,7%</strong></td></tr>
+      <tr><td>Produits financiers</td><td>75</td><td class="num">275 887</td><td class="num">364 037</td><td class="num neg">-24,2%</td></tr>
+      <tr><td>Charges financières</td><td>65</td><td class="num">104 414</td><td class="num">103 813</td><td class="num">+0,6%</td></tr>
+      <tr class="highlight"><td><strong>Résultat avant impôt</strong></td><td>9903</td><td class="num pos"><strong>2 128 931</strong></td><td class="num"><strong>1 230 504</strong></td><td class="num pos"><strong>+73,0%</strong></td></tr>
+      <tr><td>Impôts</td><td>67/77</td><td class="num">565 555</td><td class="num">379 929</td><td class="num neg">+48,9%</td></tr>
+      <tr class="total"><td><strong>Bénéfice net</strong></td><td>9904</td><td class="num pos"><strong>1 563 376</strong></td><td class="num"><strong>850 575</strong></td><td class="num pos"><strong>+83,8%</strong></td></tr>
+    </table>
+  </div>
+
+  <div class="alerts">
+    <div class="alert alert-ok"><div><strong>CA en hausse de +13,7% :</strong> la société a su convertir sa croissance en rentabilité — l'EBIT double à 1,96 M€. C'est un signal fort d'amélioration opérationnelle.</div></div>
+    <div class="alert alert-warn"><div><strong>Charges non récurrentes x3 :</strong> de 165K€ à 517K€ (+213%). Sans les annexes détaillées, impossible de déterminer s'il s'agit de coûts de restructuration, provisions exceptionnelles ou litiges. Point à aborder en entretien.</div></div>
+    <div class="alert alert-info"><div><strong>Marge nette modeste à 3% :</strong> cohérente avec le secteur de la dépollution, très capitalistique. Les vraies marges se font sur les volumes et la rotation des créances — ce que le Credit Control peut directement optimiser.</div></div>
+  </div>
+</div>
+
+<div class="divider" style="margin:0"></div>
+
+<!-- AR FOCUS -->
+<div id="ar" class="container">
+  <div class="section-label">Section 03 — Votre rôle direct</div>
+  <h2 class="section-title">Focus Accounts Receivable & Credit Control</h2>
+  <p class="section-sub">L'analyse qui positionne le poste comme levier stratégique de trésorerie</p>
+
+  <div class="ar-highlight">
+    <h3>Les créances clients : le nerf de la guerre</h3>
+    <p>Avec 19,8 M€ de créances et un DSO de 138 jours, la gestion AR est le principal levier cash disponible chez SARPI.</p>
+    <div class="ar-grid">
+      <div class="ar-card">
+        <div class="label">DSO actuel</div>
+        <div class="val">138 jours</div>
+        <div class="desc">Norme légale belge : 60 j</div>
+      </div>
+      <div class="ar-card">
+        <div class="label">Créances clients</div>
+        <div class="val">19,8 M€</div>
+        <div class="desc">38% du CA annuel</div>
+      </div>
+      <div class="ar-card">
+        <div class="label">Cash libérable</div>
+        <div class="val">~5,5 M€</div>
+        <div class="desc">Si DSO réduit à 100 jours</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dso-bar">
+    <h4>Comparaison DSO — SARPI vs benchmarks</h4>
+    <div class="bar-row">
+      <div class="bar-label"><span>SARPI Remediation 2024</span><span style="color:var(--danger);font-weight:600">138 jours</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:92%;background:#a02020"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label"><span>SARPI Remediation 2023</span><span style="color:var(--warn);font-weight:600">141 jours</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:94%;background:#b84c00"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label"><span>Secteur dépollution (estimation)</span><span style="font-weight:600">90 jours</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--gold)"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label"><span>Norme légale belge B2B</span><span style="color:var(--accent);font-weight:600">60 jours</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--accent)"></div></div>
+    </div>
+    <div class="bar-row" style="margin-bottom:0">
+      <div class="bar-label"><span>Objectif Credit Control (-10 jours)</span><span style="color:var(--accent);font-weight:600">128 jours → +1,4 M€</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--accent);opacity:.5"></div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-head"><h3>Analyse détaillée des créances & dettes commerciales</h3></div>
+    <table>
+      <tr><th>Indicateur</th><th>Formule</th><th class="num">2024</th><th class="num">2023</th><th>Verdict</th></tr>
+      <tr><td>Créances clients (code 40)</td><td style="font-size:12px;color:var(--muted)">Bilan actif</td><td class="num warn"><strong>19 773 750 €</strong></td><td class="num">17 812 117 €</td><td class="warn">+11,0% — à surveiller</td></tr>
+      <tr><td>Créances / CA</td><td style="font-size:12px;color:var(--muted)">Créances ÷ CA</td><td class="num warn">37,9%</td><td class="num">38,8%</td><td class="pos">Légère amélioration</td></tr>
+      <tr><td><strong>DSO (Days Sales Outstanding)</strong></td><td style="font-size:12px;color:var(--muted)">(Créances ÷ CA) × 365</td><td class="num neg"><strong>138 jours</strong></td><td class="num neg"><strong>141 jours</strong></td><td class="neg">Très élevé — hors norme</td></tr>
+      <tr><td>Autres créances (code 41)</td><td style="font-size:12px;color:var(--muted)">Bilan actif</td><td class="num neg"><strong>6 446 728 €</strong></td><td class="num">1 188 421 €</td><td class="neg">+442% — ALERTE</td></tr>
+      <tr><td>Dettes fournisseurs (code 44)</td><td style="font-size:12px;color:var(--muted)">Bilan passif</td><td class="num pos">14 450 317 €</td><td class="num">15 590 395 €</td><td class="pos">-7,3% — amélioration</td></tr>
+      <tr><td><strong>DPO (Days Payable Outstanding)</strong></td><td style="font-size:12px;color:var(--muted)">(Fournisseurs ÷ Achats) × 365</td><td class="num pos"><strong>101 jours</strong></td><td class="num">124 jours</td><td class="pos">Amélioration significative</td></tr>
+      <tr class="total"><td>Cash Conversion Cycle</td><td style="font-size:12px;color:var(--muted)">DSO + DIO - DPO</td><td class="num warn"><strong>~87 jours</strong></td><td class="num"><strong>~95 jours</strong></td><td class="warn">En amélioration mais élevé</td></tr>
+    </table>
+  </div>
+
+  <div class="alerts">
+    <div class="alert alert-red"><div><strong>DSO de 138 jours :</strong> les clients paient en moyenne 4,6 mois après facturation. Avec un CA de 52 M€, chaque jour de DSO représente environ 143 000 € de cash immobilisé. <strong>Réduire de 10 jours = +1,43 M€ de trésorerie libérée.</strong></div></div>
+    <div class="alert alert-red"><div><strong>Autres créances x5 en un an :</strong> le poste "autres créances" passe de 1,2 M€ à 6,4 M€. Cela peut contenir des TVA à récupérer, des créances contestées ou des avances non recouvrées. C'est un risque de bilan non couvert à investiguer en priorité.</div></div>
+    <div class="alert alert-ok"><div><strong>DPO en amélioration :</strong> les délais de paiement fournisseurs passent de 124 à 101 jours. SARPI règle mieux ses fournisseurs, ce qui renforce ses relations commerciales — cohérent avec une culture de paiement responsable.</div></div>
+    <div class="alert alert-info"><div><strong>Le poste AR est central chez SARPI :</strong> avec 19,8 M€ de créances et un DSO structurellement élevé, le Credit Controller a un impact mesurable et direct sur la santé financière de la société. Ce n'est pas un poste administratif — c'est un poste stratégique.</div></div>
+  </div>
+</div>
+
+<div class="divider" style="margin:0"></div>
+
+<!-- SWOT -->
+<div id="swot" class="container">
+  <div class="section-label">Section 04</div>
+  <h2 class="section-title">Matrice SWOT — SARPI Remediation</h2>
+  <p class="section-sub">Analyse stratégique croisée basée sur les données financières 2024 et le contexte de marché</p>
+
+  <div class="swot-grid">
+    <div class="swot-cell">
+      <div class="swot-title">Forces</div>
+      <div class="swot-head">Strengths</div>
+      <div class="swot-item"><span class="swot-dot s-dot"></span><span>Croissance CA solide : +13,7% à 52,2 M€, bien au-dessus de l'inflation sectorielle</span></div>
+      <div class="swot-item"><span class="swot-dot s-dot"></span><span>Rentabilité en forte hausse : EBIT doublé (+101,7%), bénéfice net +84%</span></div>
+      <div class="swot-item"><span class="swot-dot s-dot"></span><span>Adossement au groupe Veolia : accès aux ressources, réputation, réseau européen</span></div>
+      <div class="swot-item"><span class="swot-dot s-dot"></span><span>Expertise rare de 25+ ans en dépollution des sols en Belgique — barrière à l'entrée élevée</span></div>
+      <div class="swot-item"><span class="swot-dot s-dot"></span><span>5 centres de traitement accessibles par voie d'eau — logistique différenciante</span></div>
+      <div class="swot-item"><span class="swot-dot s-dot"></span><span>Current ratio de 1,62 — liquidité à court terme suffisante</span></div>
+    </div>
+    <div class="swot-cell">
+      <div class="swot-title">Faiblesses</div>
+      <div class="swot-head">Weaknesses</div>
+      <div class="swot-item"><span class="swot-dot w-dot"></span><span>DSO de 138 jours — très largement au-dessus des normes légales (60 j) et sectorielles</span></div>
+      <div class="swot-item"><span class="swot-dot w-dot"></span><span>Capitaux propres en chute de 34,5% — solvabilité fragilisée (ratio 16,8% vs norme 25%)</span></div>
+      <div class="swot-item"><span class="swot-dot w-dot"></span><span>Trésorerie en baisse de 32,9% malgré une croissance du CA — problème de collecte</span></div>
+      <div class="swot-item"><span class="swot-dot w-dot"></span><span>Autres créances inexpliquées x5 en un an (6,4 M€) — risque de bilan non couvert</span></div>
+      <div class="swot-item"><span class="swot-dot w-dot"></span><span>Charges non récurrentes x3 — manque de visibilité sur leur nature exacte</span></div>
+      <div class="swot-item"><span class="swot-dot w-dot"></span><span>Dépendance forte à la holding pour la politique financière et les remontées de cash</span></div>
+    </div>
+    <div class="swot-cell">
+      <div class="swot-title">Opportunités</div>
+      <div class="swot-head">Opportunities</div>
+      <div class="swot-item"><span class="swot-dot o-dot"></span><span>Réglementation européenne sur la dépollution en forte croissance (directive sols 2024)</span></div>
+      <div class="swot-item"><span class="swot-dot o-dot"></span><span>Transition énergétique : multiplication des projets de réhabilitation de friches industrielles</span></div>
+      <div class="swot-item"><span class="swot-dot o-dot"></span><span>Réduction du DSO de 138 → 100 jours = +5,5 M€ de cash libéré pour la société</span></div>
+      <div class="swot-item"><span class="swot-dot o-dot"></span><span>Digitalisation AR : ERP + credit scoring clients pour automatiser les relances</span></div>
+      <div class="swot-item"><span class="swot-dot o-dot"></span><span>Marchés publics en expansion : budgets belges et européens pour la réhabilitation des sols</span></div>
+      <div class="swot-item"><span class="swot-dot o-dot"></span><span>Synergies intragroupe Veolia pour mutualiser les meilleures pratiques Credit Control</span></div>
+    </div>
+    <div class="swot-cell">
+      <div class="swot-title">Menaces</div>
+      <div class="swot-head">Threats</div>
+      <div class="swot-item"><span class="swot-dot t-dot"></span><span>Clients publics (communes, SPGE) aux délais de paiement structurellement longs — risque légal limité</span></div>
+      <div class="swot-item"><span class="swot-dot t-dot"></span><span>Hausse des taux : les dettes leasing (414K€) et financières exposent à un renchérissement du coût du capital</span></div>
+      <div class="swot-item"><span class="swot-dot t-dot"></span><span>Concurrence accrue : entrée de nouveaux acteurs sur le marché belge de la dépollution</span></div>
+      <div class="swot-item"><span class="swot-dot t-dot"></span><span>Risque de concentration clients : secteur de niche avec peu de donneurs d'ordres majeurs</span></div>
+      <div class="swot-item"><span class="swot-dot t-dot"></span><span>Contraintes réglementaires environnementales croissantes — compliance coûteuse</span></div>
+      <div class="swot-item"><span class="swot-dot t-dot"></span><span>Solvabilité fragilisée : en cas de retournement de cycle, la marge de manœuvre financière est limitée</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin:0"></div>
+
+<!-- RATIOS -->
+<div id="ratios" class="container">
+  <div class="section-label">Section 05</div>
+  <h2 class="section-title">Ratios financiers clés</h2>
+  <p class="section-sub">Lecture synthétique de la santé financière de SARPI Remediation</p>
+
+  <div class="ratio-grid">
+    <div class="ratio-card">
+      <div class="rtitle">Current ratio (liquidité)</div>
+      <div class="rval" style="color:var(--accent)">1,62</div>
+      <div class="rnorm">Norme : > 1,5 — OK mais en baisse (était 1,87)</div>
+      <div class="rbar"><div class="rfill" style="width:70%;background:var(--accent)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">Quick ratio (liquidité rapide)</div>
+      <div class="rval" style="color:var(--gold)">1,48</div>
+      <div class="rnorm">Norme : > 1 — Acceptable</div>
+      <div class="rbar"><div class="rfill" style="width:60%;background:var(--gold)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">Cash ratio</div>
+      <div class="rval" style="color:var(--danger)">0,34</div>
+      <div class="rnorm">Norme : > 0,5 — Dégradé (-44% vs 2023)</div>
+      <div class="rbar"><div class="rfill" style="width:22%;background:var(--danger)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">Ratio de solvabilité (EV/TA)</div>
+      <div class="rval" style="color:var(--danger)">16,8%</div>
+      <div class="rnorm">Norme : > 25% — Fragilisé (était 26,7%)</div>
+      <div class="rbar"><div class="rfill" style="width:25%;background:var(--danger)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">Marge EBIT</div>
+      <div class="rval" style="color:var(--accent)">3,75%</div>
+      <div class="rnorm">Secteur : 2-5% — En forte hausse (était 2,11%)</div>
+      <div class="rbar"><div class="rfill" style="width:55%;background:var(--accent)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">ROE (rentabilité des fonds propres)</div>
+      <div class="rval" style="color:var(--accent)">19,7%</div>
+      <div class="rnorm">Excellent (était 7,0% en 2023)</div>
+      <div class="rbar"><div class="rfill" style="width:80%;background:var(--accent)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">Effet de levier financier</div>
+      <div class="rval" style="color:var(--warn)">5,94x</div>
+      <div class="rnorm">En forte hausse (était 3,75x) — à surveiller</div>
+      <div class="rbar"><div class="rfill" style="width:75%;background:var(--warn)"></div></div>
+    </div>
+    <div class="ratio-card">
+      <div class="rtitle">DSO (jours de créances)</div>
+      <div class="rval" style="color:var(--danger)">138 j</div>
+      <div class="rnorm">Norme légale belge : 60 j — Très hors norme</div>
+      <div class="rbar"><div class="rfill" style="width:92%;background:var(--danger)"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin:0"></div>
+
+<!-- OPPORTUNITÉ -->
+<div id="opportunite" class="container">
+  <div class="section-label">Section 06 — Message clé</div>
+  <h2 class="section-title">L'opportunité concrète</h2>
+  <p class="section-sub">Ce que l'analyse révèle sur la valeur ajoutée du rôle Comptable AR chez SARPI</p>
+
+  <div class="opportunity">
+    <div class="otext">
+      <h3>Chaque jour de DSO réduit = 143 000 € de cash libéré</h3>
+      <p>Avec un DSO de 138 jours et un CA de 52 M€, SARPI Remediation a un levier de trésorerie considérable dans sa gestion des créances. Passer de 138 à 100 jours de DSO libèrerait environ 5,5 M€ de cash — soit 70% de la trésorerie actuelle. C'est l'impact direct et mesurable du travail d'un Credit Controller rigoureux et proactif.</p>
+    </div>
+    <div class="onumber">
+      <div class="big">5,5 M€</div>
+      <div class="small">Cash libérable<br>(DSO 138 → 100 j)</div>
+    </div>
+  </div>
+
+  <div class="alerts">
+    <div class="alert alert-info"><div><strong>Ce que je vois dans ces chiffres :</strong> SARPI est une société en bonne santé opérationnelle (CA +14%, EBIT doublé) mais dont la structure de bilan se fragilise. Le problème principal n'est pas la rentabilité — c'est la collecte. C'est exactement là qu'un Credit Controller apporte de la valeur.</div></div>
+    <div class="alert alert-info"><div><strong>Mon approche :</strong> segmentation du portefeuille clients par ancienneté de créances, mise en place d'un suivi hebdomadaire des encours, relances proactives dès J+30, et évaluation des risques sur les 6,4 M€ d'"autres créances" qui méritent un audit urgent.</div></div>
+    <div class="alert alert-ok"><div><strong>Mon background est directement applicable :</strong> 3 ans en credit control, expérience SAP FI/CO, et une compréhension du cash flow forgée par ma propre activité d'indépendant. Je ne gère pas le risque comme une théorie — je l'ai vécu dans ma propre réalité.</div></div>
+  </div>
+
+  <div style="background:white;border:1px solid var(--border);border-radius:16px;padding:32px;margin-top:8px">
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:16px">Candidat</div>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:20px;color:white">NA</div>
+      <div>
+        <div style="font-size:18px;font-weight:500">Nassir Azaoum</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">Credit Controller · 3 ans AR · 7 ans comptabilité · SAP FI/CO · Trilingue</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:24px;flex-wrap:wrap">
+        <div style="text-align:center"><div style="font-size:22px;font-weight:600;color:var(--accent)">3 ans</div><div style="font-size:11px;color:var(--muted)">Credit Control</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:600;color:var(--accent)">7 ans</div><div style="font-size:11px;color:var(--muted)">Comptabilité</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:600;color:var(--accent)">3</div><div style="font-size:11px;color:var(--muted)">Langues</div></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);font-size:13px;color:var(--muted)">
+      0475 31 17 18 · aa_nassir68@hotmail.be · Bruxelles / Ans · AssessFirst : 
+      <a href="https://my.assessfirst.com/public/profile/jxlmjvtl-nassir-azaoum?lang=fr-FR" style="color:var(--accent);text-decoration:none">voir profil</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Analyse préparée par Nassir Azaoum</strong> · Entretien SARPI Remediation · Données issues des comptes annuels 2024 déposés à la BNB (BE 0457.113.389) · Commissaire : Forvis Mazars
+</footer>
+
+<script>
+const navLinks = document.querySelectorAll('nav a');
+const sections = ['bilan','resultat','ar','swot','ratios','opportunite'];
+window.addEventListener('scroll',()=>{
+  let current='bilan';
+  sections.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<120)current=id;
+  });
+  navLinks.forEach(l=>{
+    l.classList.toggle('active',l.getAttribute('href')==='#'+current);
+  });
+});
+</script>
+</body>
+</html>
